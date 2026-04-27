@@ -20,6 +20,9 @@ export default function GetData() {
             let user = convert_user.user_info.name
             setUsername(user)
         }
+        else{
+            chalo("/")
+        }
         fetch()
     },[])
     async function fetch(){
@@ -101,8 +104,9 @@ function logout(){
     <div className='container'>
         <ToastContainer/>
         <h1>Welcom {username}</h1>
-        <button type="button" class="btn btn-danger" onClick={logout}>logout</button>
 
+        <button type="button" class="btn btn-danger" onClick={logout}>logout</button>
+        <br/>
         <Link className="btn btn-secondary mt-3" to="cr">Add Record</Link>
         <div className='container'>
             <input type="text" className='form-control my-3'
