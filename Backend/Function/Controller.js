@@ -1,6 +1,7 @@
 const export_user = require("../Collection/User")
 let emailwork = require("nodemailer")
 let bcy = require("bcrypt")
+let jwt = require("jsonwebtoken")
 require("dotenv").config()
 
 let email_information = emailwork.createTransport({
@@ -140,8 +141,10 @@ try {
         return res.status(400).json({ msg: "Invaild password" })
 
     }
+    let token = jwt.sign({id: find_email._id},process.env.KEY,{expiresIn: "1h"})
     return res.status(200).json(
         { msg: "login Successfully",
+        token,
             user:{
                 id : find_email._id,
                 name:find_email.name

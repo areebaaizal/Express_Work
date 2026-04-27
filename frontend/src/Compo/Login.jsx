@@ -17,10 +17,11 @@ export default function Login() {
             email:email,
             password:password
            })
+           localStorage.setItem("user_data",JSON.stringify({"token":res.data.token, "user_info": res.data.user}))
            toast.success(res.data.msg)
            chalo("/ge")
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.response?.data.msg)
         }
     }
   return (
