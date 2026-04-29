@@ -153,9 +153,34 @@ try {
          })
 
 } catch (error) {
-    
+    return res.status(501).json({ msg: error })
 }
+ }
+ let forget_password= async function(req,res){
+    try {
+        let {email} = req.body
+        let email_exist = await export_user.findOne({email})
+        if(!email_exist){
+            return res.status(404).json({msg:" User with this email no found"})
+        }
+        let token = jwt.sign({id: email_exist._id}, process.env.KEY,{expiresIn: "10m"})
+        let url = `http://localhost:3000/reset/${token}`;
+        let email_body = {
+            to: email,
+            from: process.env.EMAIL,
+            subject: "Reset your password",
+            html: `<p>Hello ${email_exist.name} <br/><br/>Your password reset link is ${url}.</p>`
+        }
+        email_information.sendMail(email_body, function(e,i){
+            if(e){
+                console.log(e)
+            }
+        })  
+        return res.status(200).json({ msg: "Password reset email has been send" })
+    } catch (error) {
+        return res.status(501).json({ msg: error.message })
+    }
  }
 
 
-module.exports = { Home, About, Contact, saveData, showdata, delete_user, update_user,login_user }
+module.exports = { Home, About, Contact, saveData, showdata, delete_user, update_user,login_user,forget_password }

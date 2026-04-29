@@ -37,6 +37,8 @@ export default function Login() {
         <button className="btn btn-primary my-3"onClick={login_func} >Login</button>
         <br/>
         <Link to="/cr">Create your account</Link>
+        <br/>
+        <Link to="/fp" className='btn btn-danger'>Forget Password</Link>
 
 
     </div>
