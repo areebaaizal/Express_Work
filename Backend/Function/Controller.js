@@ -2,6 +2,7 @@ const export_user = require("../Collection/User")
 let emailwork = require("nodemailer")
 let bcy = require("bcrypt")
 let jwt = require("jsonwebtoken")
+const export_bookstall = require("../Collection/BookStall")
 require("dotenv").config()
 
 let email_information = emailwork.createTransport({
@@ -181,6 +182,53 @@ try {
         return res.status(501).json({ msg: error.message })
     }
  }
+
+
+
+ let saveevent = async function (req, res) {
+
+    try {
+        let { Exhibitor_Name, email,Event_Name, Hall_Number, Stall_Number } = req.body
+        // Email Check
+        let email_exist = await export_bookstall.findOne({ email: email })
+        if (email_exist) {
+            res.status(409).json({ msg: "Email Exist" })
+        }
+        else {
+            let hash_password = await bcy.hashSync(password,12)
+            let bookstall = new export_bookstall({
+                Exhibitor_Name: Exhibitor_Name,
+                email: email,
+                Event_Name: Event_Name,
+                Hall_Number: Hall_Number,
+                Stall_Number : Stall_Number,
+            })
+            bookstall.save()
+            res.status(200).json({ msg: "Data Saved Successfully" })
+
+            let email_body = {
+                to: email,
+                from: process.env.EMAIL,
+                subject: "Registered Successfully",
+                html: `<p>Hello ${Exhibitor_Name} <br/><br/>Your Account has been created successfully.</p>`
+            }
+
+            email_information.sendMail(email_body, function (e, i) {
+                if (e) {
+                    console.log(e)
+                }
+                else {
+                    console.log("Email Sent Successfully"
+                    )
+                }
+            })
+
+        }
+
+    } catch (error) {
+        res.status(501).json({ msg: error.message })
+    }
+}
 
 
 module.exports = { Home, About, Contact, saveData, showdata, delete_user, update_user,login_user,forget_password }
